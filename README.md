@@ -55,3 +55,18 @@ Puede publicarse mediante GitHub Pages desde la rama `main` y la carpeta raíz, 
 **Almacenamiento:** los roles guardados persisten solamente en el `localStorage` del navegador actual. No se sincronizan en otros dispositivos; exporta respaldos JSON. El CSV de RH no contiene metadatos de versiones guardadas. En importación CSV, las siglas desconocidas se omiten y se muestra el número de registros rechazados. Los archivos Excel `.xls/.xlsx` originales no se admiten aún como importación directa de roles.
 
 **Precaución:** esta versión sigue siendo un prototipo sin autenticación ni almacenamiento institucional. Antes de cargar información personal real, implementar una base de datos privada y permisos por usuario.
+
+## Supabase: configuración obligatoria
+**Proyecto conectado en código:** `https://cvndxncrxewkooglownu.supabase.co`.
+
+1. En Supabase, abre **SQL Editor → New query**.
+2. Copia y ejecuta el contenido completo de [supabase/setup.sql](supabase/setup.sql). Hasta hacerlo, el guardado remoto dará error de tabla inexistente.
+3. En **Authentication → Providers → Email**, comprueba que el acceso con correo y contraseña esté habilitado. Puede requerir confirmación por correo.
+4. Abre la aplicación (sitio HTTPS recomendado). En **Respaldo en Supabase**, crea una cuenta o inicia sesión.
+5. Si hay datos en la nube, decide si recuperarlos o conservar la copia local. **Subir datos locales** reemplaza el respaldo remoto tras confirmación.
+6. Guarda un rol semanal o mensual. El guardado automático sincroniza el estado del espacio de trabajo (colaboradores, horarios y roles guardados).
+7. Para otro equipo, inicia sesión con la misma cuenta y recupera el respaldo remoto.
+
+La clave `sb_publishable_...` del navegador es una clave **pública** diseñada para clientes y no una clave de servidor. Nunca subas a GitHub la contraseña de la base de datos, `service_role` o `sb_secret_...`. Las políticas RLS de `supabase/setup.sql` restringen cada fila a su usuario autenticado.
+
+**Limitaciones actuales:** no hay resolución automática de conflictos simultáneos entre dispositivos: prevalece el último guardado. Si necesitas recuperación histórica, descarga un JSON con tus roles. No se ha ejecutado el SQL en el proyecto Supabase desde este chat y no se ha realizado aún una prueba de inicio de sesión extremo a extremo.
