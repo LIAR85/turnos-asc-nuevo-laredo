@@ -90,3 +90,17 @@ Nuevo acceso sin correo ni registro visible: Tijuana, Ciudad Juárez, Nogales, N
 **Separación de oficinas:** cada oficina guarda un único documento JSON con sus colaboradores, horarios y roles en `asc_office_data`. La función `asc_enter_office` valida la contraseña en PostgreSQL y asigna la oficina a una sesión anónima de Supabase. Las políticas RLS solo dan acceso a la fila asociada a esa sesión. Los respaldos locales se separan por código de oficina. No hay traslado automático de información del diseño anterior por usuario: si existían datos anteriores, exportarlos e importarlos tras verificar la oficina de destino.
 
 **Seguridad:** `admin123` es una contraseña débil de ejemplo, NO adecuada para el acceso nacional o para datos reales. Cambiarla por una contraseña exclusiva fuerte antes de operar con empleados, y agregar protección ante intentos repetidos. La sesión anónima de Supabase no sustituye la identidad personal de un administrador. Las ediciones simultáneas de una oficina pueden sobrescribirse, ya que prevalece el último guardado. Aún no se ha ejecutado este SQL ni validado el flujo extremo a extremo desde esta conversación.
+
+## Restauración del diseño original ASC Planner PRO v3 (2 dic 2026)
+La pantalla de roles fue reemplazada por el diseño recuperado del archivo original `ASC_Planner_PRO_Mensual_v3.html`, del proyecto “Marcar colaboradores en amarillo”. Incluye:
+- Calendario mensual, cinco bloques semanales, asignación de apertura/cierre/Consulado, cuatro analistas, personal fijo y alternancia de sábados.
+- Excepciones F, ADMIN, H2 y edición directa de siglas.
+- Exportación XLSX/CSV y descarga/importación de respaldos JSON.
+- Versiones guardadas semanales y mensuales desde **Mis roles guardados**.
+- Portada nacional con diez oficinas y acceso por contraseña verificada en Supabase.
+
+**Protección de datos:** el repositorio público no incluye los nombres reales, IDs ni horarios históricos que estaban incrustados en el HTML original. Para Nuevo Laredo, el administrador debe importar su respaldo privado JSON desde el botón **Importar respaldo** después de iniciar sesión. Las otras oficinas deben importar su propio roster. La plantilla contiene solo colaboradores ficticios de demostración.
+
+**Supabase:** usa las tablas y funciones de `supabase/repair-office-access.sql` y la corrección de RLS `supabase/fix-office-session-permissions.sql`. La nueva interfaz guarda su estado en el campo `payload.planner` de `asc_office_data`; el payload anterior de cada oficina se conserva como `payload.legacy` cuando se migra, en lugar de descartarlo. Se recomienda exportar los datos previos antes de migrar. La sincronización todavía usa último guardado prevalece en ediciones simultáneas.
+
+**Estado de pruebas:** se verificó la sintaxis JavaScript del archivo en GitHub. No se ha verificado el inicio de sesión ni el guardado extremo a extremo en el navegador contra Supabase. Requiere que el SQL de permisos esté ejecutado.
