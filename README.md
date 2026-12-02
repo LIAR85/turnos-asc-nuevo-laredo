@@ -104,3 +104,17 @@ La pantalla de roles fue reemplazada por el diseño recuperado del archivo origi
 **Supabase:** usa las tablas y funciones de `supabase/repair-office-access.sql` y la corrección de RLS `supabase/fix-office-session-permissions.sql`. La nueva interfaz guarda su estado en el campo `payload.planner` de `asc_office_data`; el payload anterior de cada oficina se conserva como `payload.legacy` cuando se migra, en lugar de descartarlo. Se recomienda exportar los datos previos antes de migrar. La sincronización todavía usa último guardado prevalece en ediciones simultáneas.
 
 **Estado de pruebas:** se verificó la sintaxis JavaScript del archivo en GitHub. No se ha verificado el inicio de sesión ni el guardado extremo a extremo en el navegador contra Supabase. Requiere que el SQL de permisos esté ejecutado.
+
+## Generación mensual: H2s, Admin Days y cobertura por área
+Al pulsar **Generar mes**, antes de generar se abre una ventana para capturar los días de **H2s en Operación** y **Admin Days**, ambos opcionales (números de día separados por coma). Se conservan los festivos configurados y se usan las fechas para determinar el rol.
+
+Cada semana requiere:
+- **Consulado:** 1 supervisor rotativo y 4 analistas (greeters). En H2: 07:00–16:00.
+- **Pick and Pack:** Vanessa como supervisora fija, un analista titular y un analista buffer. En H2: 07:00–16:00.
+- **Operación:** en H2 todos entran 07:00–16:00, salvo **un supervisor rotativo (turno de cierre) y un analista de Operación** que trabajan 08:00–17:00. Se exige una cobertura mínima de **7 analistas en Operación**, excluyendo los cuatro greeters de Consulado, el titular y el buffer de Pick and Pack.
+- Los tres supervisores operativos continúan en rotación y Vanessa permanece fija.
+- **Admin Days sin H2:** se mantiene la regla previa de Consulado 08:00–17:00. Si coinciden H2 y Admin Day, H2 tiene prioridad y Consulado permanece 07:00–16:00.
+- Las siglas usadas son `ASC_S_2_NVL` para 07:00–16:00 y `ASC_S_3_NVL` para 08:00–17:00. No se crean siglas nuevas.
+- El calendario sigue permitiendo ajustes individuales; comprobarlos antes de exportar porque los cambios posteriores pueden alterar la cobertura.
+
+El generador bloquea la generación si no existen los cuatro greeters, las dos posiciones de Pick and Pack, el analista de cierre H2 o el mínimo de siete analistas disponibles en Operación. Si el mes no contiene H2, el analista de cierre H2 puede quedar sin asignar. Los nombres reales del personal deben importarse mediante respaldo privado: nunca se suben al repositorio público.
