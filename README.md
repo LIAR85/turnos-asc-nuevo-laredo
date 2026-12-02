@@ -118,3 +118,10 @@ Cada semana requiere:
 - El calendario sigue permitiendo ajustes individuales; comprobarlos antes de exportar porque los cambios posteriores pueden alterar la cobertura.
 
 El generador bloquea la generación si no existen los cuatro greeters, las dos posiciones de Pick and Pack, el analista de cierre H2 o el mínimo de siete analistas disponibles en Operación. Si el mes no contiene H2, el analista de cierre H2 puede quedar sin asignar. Los nombres reales del personal deben importarse mediante respaldo privado: nunca se suben al repositorio público.
+
+## Actualización: dotación flexible y descansos de sábado
+- **Sin H2:** Operación y Pick and Pack trabajan de **08:00 a 17:00**. Consulado conserva 07:00–16:00, salvo su excepción de Admin Day.
+- **Con H2:** Operación y Pick and Pack trabajan 07:00–16:00, excepto un supervisor y un analista de Operación que cubren **08:00 a 17:00**. Consulado mantiene 1 supervisor y sus greeters de 07:00 a 16:00.
+- **Dotación flexible:** cuatro greeters, titular y buffer, y siete analistas en Operación son referencias habituales, no cantidades rígidas. El editor permite dejar espacios sin asignar y muestra advertencias de cobertura. **El cierre H2 sí requiere supervisor y analista**.
+- **Sábados:** el panel independiente `Sábados: selecciona quién trabaja y quién descansa` muestra cada sábado del mes, casillas por colaborador, conteos y botones para todos activos/descansando. Trabaja = `ASC_SAT_NLD`, descanso = `ADMIN`. Los ajustes son independientes por fecha y se conservan al generar el mes; la alternancia automática queda como acción opcional. Personal protegido no puede editarse.
+- La funcionalidad fue comprobada a nivel de sintaxis JavaScript. Pendiente validar operación completa en navegador y Supabase.
