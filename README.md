@@ -70,3 +70,23 @@ Puede publicarse mediante GitHub Pages desde la rama `main` y la carpeta raíz, 
 La clave `sb_publishable_...` del navegador es una clave **pública** diseñada para clientes y no una clave de servidor. Nunca subas a GitHub la contraseña de la base de datos, `service_role` o `sb_secret_...`. Las políticas RLS de `supabase/setup.sql` restringen cada fila a su usuario autenticado.
 
 **Limitaciones actuales:** no hay resolución automática de conflictos simultáneos entre dispositivos: prevalece el último guardado. Si necesitas recuperación histórica, descarga un JSON con tus roles. No se ha ejecutado el SQL en el proyecto Supabase desde este chat y no se ha realizado aún una prueba de inicio de sesión extremo a extremo.
+
+## Panel nacional (10 oficinas)
+Nuevo acceso sin correo ni registro visible: Tijuana, Ciudad Juárez, Nogales, Nuevo Laredo, Matamoros, Monterrey, Guadalajara, Hermosillo, Mérida y CDMX.
+
+**PASOS OBLIGATORIOS PARA ACTIVAR**:
+1. Supabase → SQL Editor: ejecutar [supabase/national-offices.sql](supabase/national-offices.sql), luego del setup previo.
+2. Supabase → Authentication → Providers → habilitar **Anonymous Sign-Ins**. Es autenticación interna de Supabase, sin registro por correo para el usuario.
+3. Abrir la web actualizada y seleccionar una oficina.
+4. **Nuevo Laredo (NLD)** tiene contraseña inicial `admin123`, únicamente si antes no se configuró otra. Las nueve oficinas restantes quedan bloqueadas hasta que el administrador les asigne una contraseña en SQL.
+5. Para establecer una contraseña diferente a cualquier oficina, en SQL Editor ejecutar:
+   ```sql
+   update public.asc_offices
+   set password_hash = extensions.crypt('CAMBIA_POR_UNA_CLAVE_FUERTE', extensions.gen_salt('bf',10))
+   where code = 'TIJ';
+   ```
+   Cambiar `TIJ` por el código de la oficina (CJS, NOG, NLD, MAM, MTY, GDL, HMO, MID, MEX). No insertar secretos en GitHub.
+
+**Separación de oficinas:** cada oficina guarda un único documento JSON con sus colaboradores, horarios y roles en `asc_office_data`. La función `asc_enter_office` valida la contraseña en PostgreSQL y asigna la oficina a una sesión anónima de Supabase. Las políticas RLS solo dan acceso a la fila asociada a esa sesión. Los respaldos locales se separan por código de oficina. No hay traslado automático de información del diseño anterior por usuario: si existían datos anteriores, exportarlos e importarlos tras verificar la oficina de destino.
+
+**Seguridad:** `admin123` es una contraseña débil de ejemplo, NO adecuada para el acceso nacional o para datos reales. Cambiarla por una contraseña exclusiva fuerte antes de operar con empleados, y agregar protección ante intentos repetidos. La sesión anónima de Supabase no sustituye la identidad personal de un administrador. Las ediciones simultáneas de una oficina pueden sobrescribirse, ya que prevalece el último guardado. Aún no se ha ejecutado este SQL ni validado el flujo extremo a extremo desde esta conversación.
